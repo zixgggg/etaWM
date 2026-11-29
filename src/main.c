@@ -6,8 +6,9 @@
 #include <X11/Xutil.h>
 #include "atom.h"
 #include <stdbool.h>
+#include <ini.h>
 /*
-need to install libx11-dev
+need to install libx11-dev,libinih-dev
 header at /usr/include/X11/Xlib.h
 install libx11-doc can see man page
 API reference:https://tronche.com/gui/x/xlib/function-index.html

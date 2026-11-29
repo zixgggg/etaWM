@@ -1,5 +1,6 @@
 CC=gcc
-LIB=X11
+LIB=-l X11 -l inih
 BIN=etawm
-etawm:main.c 
-	${CC} main.c atom.c -o ${BIN} -l${LIB}
+SRC=src/main.c src/atom.c
+etawm:$(SRC)
+	${CC} $(SRC) -o ${BIN} ${LIB}

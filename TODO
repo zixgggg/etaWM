@@ -3,7 +3,7 @@ todo{
 	window title
 	EWMH,ICCCM
 	maximum window
-	config parser
+	config parser(inih)
 	command line arguments(like int main(int argc, char *argv[]))
 	_NET_WM_STRUT_PARTIAL for dock
 }
