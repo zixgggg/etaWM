@@ -167,20 +167,48 @@ int main(){
 		XNextEvent(dpy,&ev);
 		if(ev.type==MapRequest){
 			Window w=ev.xmaprequest.window;
-			XSelectInput(dpy,w, EnterWindowMask);
-			XMapWindow(dpy,w);
-			//XSetInputFocus(dpy,ev.xfocus.window,RevertToParent,CurrentTime);
-			focus_win_func(w);
-			for(int i=0;i<MAX_WIN_AMOUNT;i++){
-	            if(window_list[i].window_id==w){//確保視窗不重複
-                    break;
+			Atom actual_type_return;
+			int actual_format_return;
+			unsigned long nitems_return;
+			unsigned long bytes_after_return;
+			unsigned char *prop_return;
+			XGetWindowProperty(//前 6 個：輸入參數（告訴 X Server 你要查什麼）
+				dpy,
+				w,//要查詢哪個視窗
+				net_wm_window_type,//要讀取視窗的哪個屬性。
+				0,//從第幾個 32-bit 資料開始讀，通常填0（從頭開始讀）
+				32,//最多要讀幾個 32-bit長度的資料，讀取幾個 Atom 填 32 就很夠用了
+				false,//讀完之後要不要順便把這個屬性從視窗上刪除？一般讀取都填 False
+				XA_ATOM,//你期望讀到的資料型別（例如XA_ATOM、XA_WINDOW；如果不知道型別可以填AnyPropertyType）
+				//後 5 個：回傳參數（準備好變數，傳 & 讓 Xlib把結果填進來）
+				&actual_type_return,//Xlib會告訴你這個屬性實際上是什麼型別（例如XA_ATOM；如果屬性不存在會回傳 None）
+				&actual_format_return,//actual_format_return：資料實際的位元寬度（8、16或 32；不存在會回傳 0）
+				&nitems_return,//實際讀到了幾個元素（用這個當 for迴圈的上限）
+				&bytes_after_return,//如果 long_length設太小沒讀完，這裡會告訴你後面還剩多少 bytes沒讀到（通常用不到，但一定要傳變數進去）
+				&prop_return//最重要的結果指標！Xlib會自動配置一塊記憶體把讀到的資料放進去，再把記憶體位址存進你的 unsigned char *prop_return 裡
+			);
+			if(prop_return!=NULL&&*(Atom*)prop_return==net_wm_window_type_dock){//看該視窗是不是dock，如果是就顯示但不聚焦不加進window_list
+				XMapWindow(dpy,w);
+			}
+			else{//如果不是就顯示且聚焦和加進window_list
+				XSelectInput(dpy,w, EnterWindowMask);
+				XMapWindow(dpy,w);
+				//XSetInputFocus(dpy,ev.xfocus.window,RevertToParent,CurrentTime);
+				focus_win_func(w);
+				for(int i=0;i<MAX_WIN_AMOUNT;i++){
+		            if(window_list[i].window_id==w){//確保視窗不重複
+	                    break;
+		            }
+		            else if(window_list[i].window_id==0){
+	                    window_list[i].window_id=w;//把視窗id放進陣列
+	                    XChangeProperty(dpy,root,net_client_list,XA_WINDOW,32,PropModeAppend,(unsigned char *)&w,1);//用PropModeAppend模式把視窗ID加到屬性陣列最後面
+	                    break;
+		            }
 	            }
-	            else if(window_list[i].window_id==0){
-                    window_list[i].window_id=w;//把視窗id放進陣列
-                    XChangeProperty(dpy,root,net_client_list,XA_WINDOW,32,PropModeAppend,(unsigned char *)&w,1);//用PropModeAppend模式把視窗ID加到屬性陣列最後面
-                    break;
-	            }
-            }
+			}
+			if(prop_return!=NULL){
+				XFree(prop_return);//用完後要XFree(prop_return); 釋放記憶體
+			}
 		}
 		else if(ev.type==ConfigureRequest){
 			XWindowChanges wc;
@@ -236,7 +264,7 @@ int main(){
 			int move_x=moved_x-mc_origin_x;//滑鼠了xy移動多少
 			int move_y=moved_y-mc_origin_y;
 			Window_data*data=find_window_data(start.subwindow);
-			if (data == NULL) {
+			if (data == NULL) {//如果視窗不在window_list，像是dock，它不能被移動和調大小
 			    continue;
 			}
 			if(start.button==1&&data->full_screen_status==false){

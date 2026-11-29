@@ -12,3 +12,5 @@ extern Atom net_close_window;
 extern Atom net_supported;
 extern Atom net_wm_state;
 extern Atom net_wm_state_fullscreen;
+extern Atom net_wm_window_type;
+extern Atom net_wm_window_type_dock;
