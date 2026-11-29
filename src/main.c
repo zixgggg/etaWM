@@ -9,8 +9,8 @@
 #include <ini.h>
 /*
 need to install libx11-dev,libinih-dev
-header at /usr/include/X11/Xlib.h
-install libx11-doc can see man page
+libx11-dev header at /usr/include/X11/Xlib.h
+install libx11-doc can see libx11-dev man page
 API reference:https://tronche.com/gui/x/xlib/function-index.html
 event structures:https://tronche.com/gui/x/xlib/events/structures.html
 ICCCM:https://tronche.com/gui/x/icccm/
