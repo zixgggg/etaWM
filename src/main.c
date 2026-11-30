@@ -24,7 +24,6 @@ const int BORDER_WIDTH=3;
 const char *name_of_WM = "etaWM";
 const int MIN_WIN_WIDTH=50;//最小視窗寬高常數（最小可設定為1）
 const int MIN_WIN_HEIGHT=50;
-//int workspace[10]={};
 typedef struct
 {
 	Window window_id;
@@ -33,6 +32,7 @@ typedef struct
 	int origin_y;
 	unsigned int origin_width;
 	unsigned int origin_height;
+	int workspace;
 }Window_data;
 Window_data window_list[MAX_WIN_AMOUNT]={0};
 XColor focus_border_color,exact,unfocus_border_color;
@@ -122,7 +122,40 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	(void)e;    // e 也沒用到，一起加
 	return 0;
 };
-
+int current_workspace=0;
+void switch_workspace(int new){
+	if(new==current_workspace){
+		return;
+	}
+	for(int i=0;i<MAX_WIN_AMOUNT;i++){
+		if(window_list[i].window_id==0){
+			break;
+		}
+		else if(window_list[i].workspace==new){
+			XMapWindow(dpy,window_list[i].window_id);
+			focus_win_func(window_list[i].window_id);
+		}
+		else{
+			XUnmapWindow(dpy,window_list[i].window_id);
+		}
+	}
+	current_workspace=new;
+}
+void switch_window_workspace(Window w,int new){
+	Window_data*data=find_window_data(w);
+	if(data==NULL){
+		return;
+	}
+	if(data->workspace!=new){
+		data->workspace=new;
+		XUnmapWindow(dpy,data->window_id);
+		for(int i=0;i<MAX_WIN_AMOUNT;i++){
+			if(window_list[i].workspace==new){
+				focus_win_func(window_list[i].window_id);
+			}
+		}
+	}
+}
 int main(){
 	dpy=XOpenDisplay(NULL);
 	XSetErrorHandler(error);
@@ -141,6 +174,16 @@ int main(){
 	XDefineCursor(dpy,DefaultRootWindow(dpy),cursor);
 	KeyCode q_code=XKeysymToKeycode(dpy, XStringToKeysym("q"));
 	KeyCode f_code=XKeysymToKeycode(dpy, XStringToKeysym("f"));
+	KeyCode code_1=XKeysymToKeycode(dpy, XStringToKeysym("1"));
+	KeyCode code_2=XKeysymToKeycode(dpy, XStringToKeysym("2"));
+	KeyCode code_3=XKeysymToKeycode(dpy, XStringToKeysym("3"));
+	KeyCode code_4=XKeysymToKeycode(dpy, XStringToKeysym("4"));
+	KeyCode code_5=XKeysymToKeycode(dpy, XStringToKeysym("5"));
+	KeyCode code_6=XKeysymToKeycode(dpy, XStringToKeysym("6"));
+	KeyCode code_7=XKeysymToKeycode(dpy, XStringToKeysym("7"));
+	KeyCode code_8=XKeysymToKeycode(dpy, XStringToKeysym("8"));
+	KeyCode code_9=XKeysymToKeycode(dpy, XStringToKeysym("9"));
+	KeyCode code_0=XKeysymToKeycode(dpy, XStringToKeysym("0"));
 	int ignore_key[4]={Mod2Mask,LockMask,Mod2Mask|LockMask,0};
 	for(int i=0;i<4;i++){
 		XGrabKey(dpy,q_code,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
@@ -149,6 +192,16 @@ int main(){
 	    XGrabButton(dpy, 3, Mod4Mask|ignore_key[i], DefaultRootWindow(dpy), True,
 	            	ButtonPressMask|ButtonReleaseMask|PointerMotionMask, GrabModeAsync, GrabModeAsync, None, None);
 		XGrabKey(dpy,f_code,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_1,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_2,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_3,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_4,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_5,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_6,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_7,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_8,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_9,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_0,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
     }
 //	XChangePointerControl(dpy,True,True,5,1,4);
 	XSelectInput(dpy,DefaultRootWindow(dpy),SubstructureRedirectMask|SubstructureNotifyMask|EnterWindowMask);//監聽事件
@@ -194,6 +247,8 @@ int main(){
 			else{//如果不是就顯示且聚焦和加進window_list
 				XSelectInput(dpy,w, EnterWindowMask);
 				XMapWindow(dpy,w);
+				Window_data*data=find_window_data(w);
+				data->workspace=current_workspace;
 				//XSetInputFocus(dpy,ev.xfocus.window,RevertToParent,CurrentTime);
 				focus_win_func(w);
 				for(int i=0;i<MAX_WIN_AMOUNT;i++){
@@ -243,13 +298,43 @@ int main(){
 					close_window(focus);
 				}
 			}
-			if(ev.xkey.keycode==f_code){
+			else if(ev.xkey.keycode==f_code){
 				if(focused_win==None){
 					continue;
 				}
 				else{
 					toggle_full_screen(focused_win);
 				}
+			}
+			else if(ev.xkey.keycode==code_1){
+				switch_workspace(1);
+			}
+			else if(ev.xkey.keycode==code_2){
+				switch_workspace(2);
+			}
+			else if(ev.xkey.keycode==code_3){
+				switch_workspace(3);
+			}
+			else if(ev.xkey.keycode==code_4){
+				switch_workspace(4);
+			}
+			else if(ev.xkey.keycode==code_5){
+				switch_workspace(5);
+			}
+			else if(ev.xkey.keycode==code_6){
+				switch_workspace(6);
+			}
+			else if(ev.xkey.keycode==code_7){
+				switch_workspace(7);
+			}
+			else if(ev.xkey.keycode==code_8){
+				switch_workspace(8);
+			}
+			else if(ev.xkey.keycode==code_9){
+				switch_workspace(9);
+			}
+			else if(ev.xkey.keycode==code_0){
+				switch_workspace(0);
 			}
 		}
 		else if(ev.type==ButtonPress && ev.xbutton.subwindow!=None){
