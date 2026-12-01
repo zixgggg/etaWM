@@ -122,17 +122,21 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	(void)e;    // e 也沒用到，一起加
 	return 0;
 };
-int current_workspace=0;
+int current_workspace=1;
 void switch_workspace(int new){
 	if(new==current_workspace){
 		return;
 	}
+	Window_data*data=find_window_data(focused_win);
 	for(int i=0;i<MAX_WIN_AMOUNT;i++){
 		if(window_list[i].window_id==0){
 			break;
 		}
 		else if(window_list[i].workspace==new){
 			XMapWindow(dpy,window_list[i].window_id);
+			if(data->workspace==new){
+				continue;
+			}
 			focus_win_func(window_list[i].window_id);
 		}
 		else{
@@ -150,8 +154,9 @@ void switch_window_workspace(Window w,int new){
 		data->workspace=new;
 		XUnmapWindow(dpy,data->window_id);
 		for(int i=0;i<MAX_WIN_AMOUNT;i++){
-			if(window_list[i].workspace==new){
+			if(window_list[i].workspace==current_workspace){
 				focus_win_func(window_list[i].window_id);
+				break;
 			}
 		}
 	}
@@ -202,6 +207,7 @@ int main(){
 		XGrabKey(dpy,code_8,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_9,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_0,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		//XGrabKey(dpy,code_0,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
     }
 //	XChangePointerControl(dpy,True,True,5,1,4);
 	XSelectInput(dpy,DefaultRootWindow(dpy),SubstructureRedirectMask|SubstructureNotifyMask|EnterWindowMask);//監聽事件
@@ -247,8 +253,6 @@ int main(){
 			else{//如果不是就顯示且聚焦和加進window_list
 				XSelectInput(dpy,w, EnterWindowMask);
 				XMapWindow(dpy,w);
-				Window_data*data=find_window_data(w);
-				data->workspace=current_workspace;
 				//XSetInputFocus(dpy,ev.xfocus.window,RevertToParent,CurrentTime);
 				focus_win_func(w);
 				for(int i=0;i<MAX_WIN_AMOUNT;i++){
@@ -261,6 +265,8 @@ int main(){
 	                    break;
 		            }
 	            }
+	            Window_data*data=find_window_data(w);
+	            data->workspace=current_workspace;
 			}
 			if(prop_return!=NULL){
 				XFree(prop_return);//用完後要XFree(prop_return); 釋放記憶體
