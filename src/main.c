@@ -117,44 +117,51 @@ void toggle_full_screen(Window w){
 		unfull_screen(w);
 	}
 }
+/*
 int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	(void)dpy;  // 告訴編譯器「我知道沒用到，這是故意的」
 	(void)e;    // e 也沒用到，一起加
 	return 0;
 };
-int current_workspace=1;
+*/
+int current_workspace=1;//預設工作區是1
 void switch_workspace(int new){
-	if(new==current_workspace){
+	if(new==current_workspace){//如果要切換的工作區和當前工作區一樣就什麼都不做
 		return;
 	}
 	Window_data*data=find_window_data(focused_win);
+	if(data==NULL){//避免空指針
+		return;
+	}
 	for(int i=0;i<MAX_WIN_AMOUNT;i++){
-		if(window_list[i].window_id==0){
+		if(window_list[i].window_id==0){//如果陣列跑到最後，因為沒有視窗就是0
 			break;
 		}
-		else if(window_list[i].workspace==new){
+		else if(window_list[i].workspace==new){//如果視窗在這個工作區就顯示
 			XMapWindow(dpy,window_list[i].window_id);
-			if(data->workspace==new){
+			if(data->workspace==new){//如果目前聚集的視窗在這個工作區就不聚集到其他視窗
 				continue;
 			}
-			focus_win_func(window_list[i].window_id);
+			else{//如果目前聚集的視窗不在這個工作區就聚集到其他在這個工作區的視窗
+				focus_win_func(window_list[i].window_id);
+			}
 		}
 		else{
-			XUnmapWindow(dpy,window_list[i].window_id);
+			XUnmapWindow(dpy,window_list[i].window_id);//如果視窗不在這個工作區就隱藏
 		}
 	}
-	current_workspace=new;
+	current_workspace=new;//把當前工作區更新成切換的工作區
 }
 void switch_window_workspace(Window w,int new){
 	Window_data*data=find_window_data(w);
-	if(data==NULL){
+	if(data==NULL){//避免空指針
 		return;
 	}
-	if(data->workspace!=new){
+	if(data->workspace!=new){//如果視窗不在要切換的的工作區
 		data->workspace=new;
 		XUnmapWindow(dpy,data->window_id);
 		for(int i=0;i<MAX_WIN_AMOUNT;i++){
-			if(window_list[i].workspace==current_workspace){
+			if(window_list[i].workspace==current_workspace){//聚集還在當前工作區的視窗
 				focus_win_func(window_list[i].window_id);
 				break;
 			}
@@ -163,7 +170,7 @@ void switch_window_workspace(Window w,int new){
 }
 int main(){
 	dpy=XOpenDisplay(NULL);
-	XSetErrorHandler(error);
+	//XSetErrorHandler(error);
 	Window root=DefaultRootWindow(dpy);
 	init_atoms(dpy);
 	Window check = XCreateSimpleWindow(dpy,root, 0, 0, 1, 1, 0, 0, 0);
@@ -207,7 +214,16 @@ int main(){
 		XGrabKey(dpy,code_8,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_9,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_0,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
-		//XGrabKey(dpy,code_0,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_1,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_2,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_3,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_4,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_5,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_6,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_7,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_8,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_9,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		XGrabKey(dpy,code_0,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
     }
 //	XChangePointerControl(dpy,True,True,5,1,4);
 	XSelectInput(dpy,DefaultRootWindow(dpy),SubstructureRedirectMask|SubstructureNotifyMask|EnterWindowMask);//監聽事件
@@ -313,34 +329,74 @@ int main(){
 				}
 			}
 			else if(ev.xkey.keycode==code_1){
-				switch_workspace(1);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,1);
+				}else{
+					switch_workspace(1);
+				}
 			}
 			else if(ev.xkey.keycode==code_2){
-				switch_workspace(2);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,2);
+				}else{
+					switch_workspace(2);
+				}
 			}
 			else if(ev.xkey.keycode==code_3){
-				switch_workspace(3);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,3);
+				}else{
+					switch_workspace(3);
+				}
 			}
 			else if(ev.xkey.keycode==code_4){
-				switch_workspace(4);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,4);
+				}else{
+					switch_workspace(4);
+				}
 			}
 			else if(ev.xkey.keycode==code_5){
-				switch_workspace(5);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,5);
+				}else{
+					switch_workspace(5);
+				}
 			}
 			else if(ev.xkey.keycode==code_6){
-				switch_workspace(6);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,6);
+				}else{
+					switch_workspace(6);
+				}
 			}
 			else if(ev.xkey.keycode==code_7){
-				switch_workspace(7);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,7);
+				}else{
+					switch_workspace(7);
+				}
 			}
 			else if(ev.xkey.keycode==code_8){
-				switch_workspace(8);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,8);
+				}else{
+					switch_workspace(8);
+				}
 			}
 			else if(ev.xkey.keycode==code_9){
-				switch_workspace(9);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,9);
+				}else{
+					switch_workspace(9);
+				}
 			}
 			else if(ev.xkey.keycode==code_0){
-				switch_workspace(0);
+				if(ev.xkey.state & ShiftMask){
+					switch_window_workspace(focused_win,0);
+				}else{
+					switch_workspace(0);
+				}
 			}
 		}
 		else if(ev.type==ButtonPress && ev.xbutton.subwindow!=None){
