@@ -131,16 +131,21 @@ void switch_workspace(int new){
 		return;
 	}
 	Window_data*data=find_window_data(focused_win);
-	if(data==NULL){//避免空指針
-		return;
-	}
+	focused_win=DefaultRootWindow(dpy);
+	/*
+	workspace沒有做"如果當前工作區沒有視窗的就不聚焦的上一個視窗"的功能，比如當前工作區1把最後一個視窗放到2，
+	照我目前的程式他只是隱藏該視窗，所以我按下關掉視窗的快捷鍵應該會把他關掉，因為我沒有處理視窗被隱藏時焦點移除，但我試過後沒有被關掉，
+	我問AI原因是因為被隱藏的視窗不能擁有輸入焦點，所以會回到XSetInputFocus的第三個參數revert_to，我傳入RevertToParent，所以在當前工作區沒視窗時最上面的父級就是根視窗，
+	這裡要把我手動管理的focused_win設成根視窗，不然它還裝著已隱藏的視窗ID。
+	*/
+
 	for(int i=0;i<MAX_WIN_AMOUNT;i++){
 		if(window_list[i].window_id==0){//如果陣列跑到最後，因為沒有視窗就是0
 			break;
 		}
 		else if(window_list[i].workspace==new){//如果視窗在這個工作區就顯示
 			XMapWindow(dpy,window_list[i].window_id);
-			if(data->workspace==new){//如果目前聚集的視窗在這個工作區就不聚集到其他視窗
+			if(data != NULL&&data->workspace==new){//如果目前聚集的視窗在這個工作區就不聚集到其他視窗
 				continue;
 			}
 			else{//如果目前聚集的視窗不在這個工作區就聚集到其他在這個工作區的視窗
@@ -149,13 +154,6 @@ void switch_workspace(int new){
 		}
 		else{
 			XUnmapWindow(dpy,window_list[i].window_id);//如果視窗不在這個工作區就隱藏
-			focused_win=DefaultRootWindow(dpy);
-			/*
-			workspace沒有做"如果當前工作區沒有視窗的就不聚焦的上一個視窗"的功能，比如當前工作區1把最後一個視窗放到2，
-			照我目前的程式他只是隱藏該視窗，所以我按下關掉視窗的快捷鍵應該會把他關掉，因為我沒有處理視窗被隱藏時焦點移除，但我試過後沒有被關掉，
-			我問AI原因是因為被隱藏的視窗不能擁有輸入焦點，所以會回到XSetInputFocus的第三個參數revert_to，我傳入RevertToParent，所以在當前工作區沒視窗時最上面的父級就是根視窗，
-			這裡要把我手動管理的focused_win設成根視窗，不然它還裝著已隱藏的視窗ID。
-			*/
 		}
 	}
 	current_workspace=new;//把當前工作區更新成切換的工作區
