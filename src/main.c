@@ -24,6 +24,7 @@ const int BORDER_WIDTH=3;
 const char *name_of_WM = "etaWM";
 const int MIN_WIN_WIDTH=50;//最小視窗寬高常數（最小可設定為1）
 const int MIN_WIN_HEIGHT=50;
+const int WORKSPACE_AMOUNT=10;
 typedef struct
 {
 	Window window_id;
@@ -187,9 +188,12 @@ int main(){
 	                XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
 	XChangeProperty(dpy, check, net_supporting_wm_check,
 	                XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
-	
 	XChangeProperty(dpy, check, net_wm_name,
 	                utf8_string, 8, PropModeReplace, (unsigned char *)name_of_WM, strlen(name_of_WM));
+	XChangeProperty(dpy, root, net_number_of_desktops,
+	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1);
+	XChangeProperty(dpy, root, net_current_desktop,
+	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);
 	Cursor cursor=XCreateFontCursor(dpy,XC_left_ptr);
 	XDefineCursor(dpy,DefaultRootWindow(dpy),cursor);
 	KeyCode q_code=XKeysymToKeycode(dpy, XStringToKeysym("q"));

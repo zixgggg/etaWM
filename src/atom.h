@@ -14,3 +14,5 @@ extern Atom net_wm_state;
 extern Atom net_wm_state_fullscreen;
 extern Atom net_wm_window_type;
 extern Atom net_wm_window_type_dock;
+extern Atom net_number_of_desktops;
+extern Atom net_current_desktop;

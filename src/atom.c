@@ -15,6 +15,9 @@ Atom net_wm_state;
 Atom net_wm_state_fullscreen;
 Atom net_wm_window_type;
 Atom net_wm_window_type_dock;
+Atom net_number_of_desktops;
+Atom net_current_desktop;
+
 void init_atoms(Display * dpy){
 	net_active_window		= XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);//最後一個參數是false代表如果這個原子不存在就創一個
 	wm_delete_window		= XInternAtom(dpy, "WM_DELETE_WINDOW", False);//WM_DELETE_WINDOW是ICCCM規定 請程式自己優雅關閉
@@ -29,6 +32,8 @@ void init_atoms(Display * dpy){
 	net_wm_state_fullscreen	= XInternAtom(dpy, "_NET_WM_STATE_FULLSCREEN",False);
 	net_wm_window_type		= XInternAtom(dpy, "_NET_WM_WINDOW_TYPE",False);
 	net_wm_window_type_dock	= XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DOCK",False);
+	net_number_of_desktops	= XInternAtom(dpy, "_NET_NUMBER_OF_DESKTOPS",False);
+	net_current_desktop		= XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
 	Atom net_supported_list[]={
 		net_active_window,
 		net_client_list,
@@ -37,8 +42,12 @@ void init_atoms(Display * dpy){
 		net_close_window,
 		net_supported,
 		net_wm_state,
-		net_wm_state_fullscreen
+		net_wm_state_fullscreen,
+		net_number_of_desktops,
+		net_current_desktop
 	};
 	int net_supported_list_size=sizeof(net_supported_list)/sizeof(net_supported_list[0]);
-	XChangeProperty(dpy,DefaultRootWindow(dpy),net_supported,XA_ATOM,32,PropModeReplace,(unsigned char *)net_supported_list,net_supported_list_size);
+	XChangeProperty(
+		dpy,DefaultRootWindow(dpy),net_supported,XA_ATOM,32,PropModeReplace,(unsigned char *)net_supported_list,net_supported_list_size
+	);
 }
