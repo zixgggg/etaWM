@@ -1,5 +1,4 @@
 todo{
-	workspace
 	window title
 	EWMH,ICCCM
 	maximum window
@@ -20,4 +19,5 @@ done{
 	window full screen ewmh
 	error handle
 	dock ewmh
+	workspace(_NET_NUMBER_OF_DESKTOPS,_NET_CURRENT_DESKTOP)
 }
