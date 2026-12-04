@@ -157,6 +157,9 @@ void switch_workspace(int new){
 		}
 	}
 	current_workspace=new;//把當前工作區更新成切換的工作區
+	XChangeProperty(//更新ewmh當前桌面
+		dpy, DefaultRootWindow(dpy), net_current_desktop,XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1
+	);
 }
 void switch_window_workspace(Window w,int new){
 	Window_data*data=find_window_data(w);
