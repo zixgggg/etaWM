@@ -1,3 +1,5 @@
+#ifndef ATOM_H
+#define ATOM_H
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
 void init_atoms(Display * dpy);//函式預設宣告就是extern
@@ -16,3 +18,4 @@ extern Atom net_wm_window_type;
 extern Atom net_wm_window_type_dock;
 extern Atom net_number_of_desktops;
 extern Atom net_current_desktop;
+#endif

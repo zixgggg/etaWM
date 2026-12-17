@@ -5,8 +5,11 @@
 #include <X11/cursorfont.h>
 #include <X11/Xutil.h>
 #include "atom.h"
+#include "etawm.h"
+#include "workspace.h"
+#include "window.h"
 #include <stdbool.h>
-#include <ini.h>
+//#include <ini.h>
 /*
 need to install libx11-dev,libinih-dev
 libx11-dev header at /usr/include/X11/Xlib.h
@@ -18,106 +21,8 @@ EWMH:https://specifications.freedesktop.org/wm/latest/index.html
 */
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define MAX_WIN_AMOUNT 256//xorg預設最多可以跟256的客戶端連線
-Display * dpy;
-const int BORDER_WIDTH=3;
 const char *name_of_WM = "etaWM";
-const int MIN_WIN_WIDTH=50;//最小視窗寬高常數（最小可設定為1）
-const int MIN_WIN_HEIGHT=50;
-const int WORKSPACE_AMOUNT=10;
-typedef struct
-{
-	Window window_id;
-	bool full_screen_status;
-	int origin_x;
-	int origin_y;
-	unsigned int origin_width;
-	unsigned int origin_height;
-	int workspace;
-}Window_data;
-Window_data window_list[MAX_WIN_AMOUNT]={0};
-XColor focus_border_color,exact,unfocus_border_color;
-Window focused_win=None;//目前聚焦視窗
-void focus_win_func(Window w){
-	if(w==None||w==DefaultRootWindow(dpy)||w==focused_win){
-		return;
-	}
-	XSetInputFocus(dpy,w,RevertToParent,CurrentTime);
-	XRaiseWindow(dpy,w);
-	XSetWindowBorder(dpy,w,focus_border_color.pixel);
-	XSetWindowBorderWidth(dpy,w,BORDER_WIDTH);
-	if(focused_win!=None && focused_win!=w){
-		XSetWindowBorder(dpy,focused_win,unfocus_border_color.pixel);
-	}
-	focused_win=w;
-	XChangeProperty(dpy,DefaultRootWindow(dpy),net_active_window,XA_WINDOW,32,PropModeReplace,(unsigned char *)&w,1);
-}
-void close_window(Window w){
-	XEvent e={0};
-	e.xclient.type=ClientMessage;
-	e.xclient.window=w;
-	e.xclient.message_type=wm_protocols;
-	e.xclient.format=32;
-	e.xclient.data.l[0]=wm_delete_window;
-	e.xclient.data.l[1]=CurrentTime;
-	XSendEvent(dpy,w,False,NoEventMask,&e);
-}
-Window_data * find_window_data(Window w){//宣告一個函式，他會回傳該視窗的陣列元素的記憶體位置，那個記憶體位置裝的資料形態是Window_data
-	for(int i=0;i<MAX_WIN_AMOUNT;i++){//尋找該視窗
-		if(window_list[i].window_id==w){
-			return &window_list[i];
-		}
-	}
-	return NULL;//如果沒找到視窗
-}
-void full_screen(Window w){
-	Window_data	*data=find_window_data(w);//data是指標
-	Window root_return;
-	unsigned int border_width_return;
-	unsigned int depth_return;
-	XGetGeometry(dpy,w,&root_return,//儲存全螢幕前的視窗位子、大小等等
-				 &data->origin_x,//data->相當於是(*data).
-				 &data->origin_y,
-				 &data->origin_width,
-				 &data->origin_height,
-				 &border_width_return,
-				 &depth_return
-				 );
-	XSetWindowBorderWidth(dpy,w,0);
-	XMoveResizeWindow(dpy,w,0,0, DisplayWidth(dpy,DefaultScreen(dpy)), DisplayHeight(dpy,DefaultScreen(dpy)));
-	data->full_screen_status=true;
-	XChangeProperty(dpy, w, net_wm_state,
-	                XA_ATOM, 32, PropModeReplace, (unsigned char *)&net_wm_state_fullscreen, 1);
 
-}
-void unfull_screen(Window w){
-	Window_data	*data=find_window_data(w);//data是指標
-	XMoveResizeWindow(dpy,w,data->origin_x,data->origin_y, data->origin_width,data->origin_height);
-	XSetWindowBorderWidth(dpy,w,BORDER_WIDTH);
-	data->full_screen_status=false;
-	XChangeProperty(dpy,
-					w,//被改屬性的目標視窗
-					net_wm_state,//要改什麼屬性
-	                XA_ATOM,//傳入的資料是什麼型別
-	                32,//每個元素用幾個bit儲存，大部分是32，字串是8
-	                PropModeReplace,//寫入模式，PropModeReplace覆蓋整個屬性、PropModeAppend在最後面加入、PropModePrepend在最前面加入
-	                (unsigned char *)NULL,//要寫入的資料指標，(unsigned char *)只是強制轉型讓編譯器不報警告
-	                0//資料裡有幾個元素
-	                );
-	
-}
-void toggle_full_screen(Window w){
-	Window_data	*data=find_window_data(w);//data是指標
-	if(data==NULL){
-		return;
-	}
-	if(data->full_screen_status==false){
-		full_screen(w);
-	}
-	else{//如果這個視窗現在是全螢幕
-		unfull_screen(w);
-	}
-}
 /*
 int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	(void)dpy;  // 告訴編譯器「我知道沒用到，這是故意的」
@@ -125,59 +30,6 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	return 0;
 };
 */
-int current_workspace=1;//預設工作區是1
-void switch_workspace(int new){
-	if(new==current_workspace){//如果要切換的工作區和當前工作區一樣就什麼都不做
-		return;
-	}
-	Window_data*data=find_window_data(focused_win);
-	focused_win=DefaultRootWindow(dpy);
-	/*
-	workspace沒有做"如果當前工作區沒有視窗的就不聚焦的上一個視窗"的功能，比如當前工作區1把最後一個視窗放到2，
-	照我目前的程式他只是隱藏該視窗，所以我按下關掉視窗的快捷鍵應該會把他關掉，因為我沒有處理視窗被隱藏時焦點移除，但我試過後沒有被關掉，
-	我問AI原因是因為被隱藏的視窗不能擁有輸入焦點，所以會回到XSetInputFocus的第三個參數revert_to，我傳入RevertToParent，所以在當前工作區沒視窗時最上面的父級就是根視窗，
-	這裡要把我手動管理的focused_win設成根視窗，不然它還裝著已隱藏的視窗ID。
-	*/
-
-	for(int i=0;i<MAX_WIN_AMOUNT;i++){
-		if(window_list[i].window_id==0){//如果陣列跑到最後，因為沒有視窗就是0
-			break;
-		}
-		else if(window_list[i].workspace==new){//如果視窗在這個工作區就顯示
-			XMapWindow(dpy,window_list[i].window_id);
-			if(data != NULL&&data->workspace==new){//如果目前聚集的視窗在這個工作區就不聚集到其他視窗
-				continue;
-			}
-			else{//如果目前聚集的視窗不在這個工作區就聚集到其他在這個工作區的視窗
-				focus_win_func(window_list[i].window_id);
-			}
-		}
-		else{
-			XUnmapWindow(dpy,window_list[i].window_id);//如果視窗不在這個工作區就隱藏
-		}
-	}
-	current_workspace=new;//把當前工作區更新成切換的工作區
-	XChangeProperty(//更新ewmh當前桌面
-		dpy, DefaultRootWindow(dpy), net_current_desktop,XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1
-	);
-}
-void switch_window_workspace(Window w,int new){
-	Window_data*data=find_window_data(w);
-	if(data==NULL){//避免空指針
-		return;
-	}
-	if(data->workspace!=new){//如果視窗不在要切換的的工作區
-		data->workspace=new;
-		XUnmapWindow(dpy,data->window_id);
-		focused_win=DefaultRootWindow(dpy);
-		for(int i=0;i<MAX_WIN_AMOUNT;i++){
-			if(window_list[i].workspace==current_workspace){//聚集還在當前工作區的視窗
-				focus_win_func(window_list[i].window_id);
-				break;
-			}
-		}
-	}
-}
 int main(){
 	dpy=XOpenDisplay(NULL);
 	//XSetErrorHandler(error);
