@@ -20,7 +20,6 @@ ICCCM:https://tronche.com/gui/x/icccm/
 EWMH:https://specifications.freedesktop.org/wm/latest/index.html
 */
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 const char *name_of_WM = "etaWM";
 
 /*
@@ -30,6 +29,7 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	return 0;
 };
 */
+
 int main(){
 	dpy=XOpenDisplay(NULL);
 	//XSetErrorHandler(error);
@@ -92,12 +92,7 @@ int main(){
     }
 //	XChangePointerControl(dpy,True,True,5,1,4);
 	XSelectInput(dpy,DefaultRootWindow(dpy),SubstructureRedirectMask|SubstructureNotifyMask|EnterWindowMask);//監聽事件
-	int mc_origin_x;//滑鼠原本的xy
-	int mc_origin_y;
-	int win_origin_x;//視窗原本的xy
-	int win_origin_y;
-	unsigned int win_origin_width;//視窗原本的寬高，XGetGeometry裡面的width_return,height_return等都是unsigned int
-	unsigned int win_origin_height;
+
 	unsigned int border,depth;
 	XButtonEvent start;
 	start.subwindow=None;
@@ -273,6 +268,7 @@ int main(){
 		else if(ev.type==MotionNotify && start.subwindow!=None){
 			int moved_x=ev.xmotion.x_root;//滑鼠移動後的xy
 			int moved_y=ev.xmotion.y_root;
+		/*
 
 			int move_x=moved_x-mc_origin_x;//滑鼠了xy移動多少
 			int move_y=moved_y-mc_origin_y;
@@ -289,6 +285,8 @@ int main(){
 					MAX((int)win_origin_height+move_y,MIN_WIN_HEIGHT)
 				);
 			}
+			*/
+			move_resize_window(start.subwindow,moved_x,moved_y,start.button);
 		}
 		else if(ev.type==ButtonRelease && ev.xbutton.subwindow!=None){
 			start.subwindow=None;
@@ -306,7 +304,6 @@ int main(){
 		else if (ev.type == DestroyNotify) {
 			Window destroy_win=ev.xdestroywindow.window;
 			int destroy_win_index=-1;
-;
 			for(int i=0;i<MAX_WIN_AMOUNT;i++){
 				if(window_list[i].window_id==destroy_win){
 					destroy_win_index=i;
