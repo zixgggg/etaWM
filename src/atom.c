@@ -2,6 +2,8 @@
 //#include <X11/Xatom.h>
 //every atoms declare at /usr/include/X11/Xatom.h
 #include "atom.h"
+#include "workspace.h"
+#include <string.h>
 Atom net_active_window;
 Atom wm_delete_window;
 Atom wm_protocols;
@@ -17,7 +19,8 @@ Atom net_wm_window_type;
 Atom net_wm_window_type_dock;
 Atom net_number_of_desktops;
 Atom net_current_desktop;
-
+const char *name_of_WM = "etaWM";
+Window check=None;
 void init_atoms(Display * dpy){
 	net_active_window		= XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);//最後一個參數是false代表如果這個原子不存在就創一個
 	wm_delete_window		= XInternAtom(dpy, "WM_DELETE_WINDOW", False);//WM_DELETE_WINDOW是ICCCM規定 請程式自己優雅關閉
@@ -46,8 +49,19 @@ void init_atoms(Display * dpy){
 		net_number_of_desktops,
 		net_current_desktop
 	};
+	Window check = XCreateSimpleWindow(dpy,root, 0, 0, 1, 1, 0, 0, 0);
 	int net_supported_list_size=sizeof(net_supported_list)/sizeof(net_supported_list[0]);
 	XChangeProperty(
 		dpy,DefaultRootWindow(dpy),net_supported,XA_ATOM,32,PropModeReplace,(unsigned char *)net_supported_list,net_supported_list_size
 	);
+	XChangeProperty(dpy, root, net_supporting_wm_check,
+	    XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
+	XChangeProperty(dpy, check, net_supporting_wm_check,
+        XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
+	XChangeProperty(dpy, check, net_wm_name,
+        utf8_string, 8, PropModeReplace, (unsigned char *)name_of_WM, strlen(name_of_WM));
+	XChangeProperty(dpy, root, net_number_of_desktops,
+	    XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1);
+	XChangeProperty(dpy, root, net_current_desktop,
+		XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);
 }

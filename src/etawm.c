@@ -8,6 +8,7 @@ const int MIN_WIN_HEIGHT=50;
 Display * dpy;
 Window_data window_list[MAX_WIN_AMOUNT]={0};
 Window focused_win=None;//目前聚焦視窗
+Window root=None;
 Window_data * find_window_data(Window w){//宣告一個函式，他會回傳該視窗的陣列元素的記憶體位置，那個記憶體位置裝的資料形態是Window_data
 	for(int i=0;i<MAX_WIN_AMOUNT;i++){//尋找該視窗
 		if(window_list[i].window_id==w){

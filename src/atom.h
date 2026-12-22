@@ -2,6 +2,8 @@
 #define ATOM_H
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+extern const char *name_of_WM;
+extern Window check;
 void init_atoms(Display * dpy);//函式預設宣告就是extern
 extern Atom net_active_window;
 extern Atom wm_delete_window;

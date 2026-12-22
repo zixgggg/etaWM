@@ -20,7 +20,7 @@ ICCCM:https://tronche.com/gui/x/icccm/
 EWMH:https://specifications.freedesktop.org/wm/latest/index.html
 */
 
-const char *name_of_WM = "etaWM";
+//const char *name_of_WM = "etaWM";
 
 /*
 int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
@@ -33,8 +33,9 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 int main(){
 	dpy=XOpenDisplay(NULL);
 	//XSetErrorHandler(error);
-	Window root=DefaultRootWindow(dpy);
+	root=DefaultRootWindow(dpy);
 	init_atoms(dpy);
+	/*
 	Window check = XCreateSimpleWindow(dpy,root, 0, 0, 1, 1, 0, 0, 0);
 //	XUnmapWindow(dpy,check);
 	XChangeProperty(dpy, root, net_supporting_wm_check,
@@ -46,7 +47,7 @@ int main(){
 	XChangeProperty(dpy, root, net_number_of_desktops,
 	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1);
 	XChangeProperty(dpy, root, net_current_desktop,
-	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);
+	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);*/
 	Cursor cursor=XCreateFontCursor(dpy,XC_left_ptr);
 	XDefineCursor(dpy,DefaultRootWindow(dpy),cursor);
 	KeyCode q_code=XKeysymToKeycode(dpy, XStringToKeysym("q"));
