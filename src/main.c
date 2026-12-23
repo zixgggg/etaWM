@@ -31,7 +31,7 @@ int main(int argc,char*argv[]){
 	dpy=XOpenDisplay(NULL);
 	root=DefaultRootWindow(dpy);
 	for(int i=1;i<argc;i++){//argv[0]是程式本身的名稱
-		if(strcmp(argv[i],"--current_workspace")==0){
+		if(strcmp(argv[i],"--current-workspace")==0){
 			//ai make this print current_workspace part start
 	        Atom prop_atom = XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
 	        Atom actual_type;
@@ -50,7 +50,7 @@ int main(int argc,char*argv[]){
 	        XCloseDisplay(dpy);
 	        return 0;
 		}
-		else if(i+1<argc&&strcmp(argv[i],"--focus_border_color")==0){//i+1<argc檢查參數後是否有值
+		else if(i+1<argc&&strcmp(argv[i],"--focus-border-color")==0){//i+1<argc檢查參數後是否有值
 			focus_border_color_name=argv[i+1];
 		}
 		else if(strcmp(argv[i],"--std-c-version")==0 || strcmp(argv[i],"--c-std")==0){//看gcc用哪個c標準編譯
