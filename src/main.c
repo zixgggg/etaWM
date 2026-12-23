@@ -26,7 +26,6 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	return 0;
 };
 */
-
 int main(int argc,char*argv[]){
 	char *focus_border_color_name="blue";
 	dpy=XOpenDisplay(NULL);
@@ -53,6 +52,16 @@ int main(int argc,char*argv[]){
 		}
 		else if(i+1<argc&&strcmp(argv[i],"--focus_border_color")==0){//i+1<argc檢查參數後是否有值
 			focus_border_color_name=argv[i+1];
+		}
+		else if(strcmp(argv[i],"--std-c-version")==0 || strcmp(argv[i],"--c-std")==0){//看gcc用哪個c標準編譯
+			//ai make __STDC_VERSION__ start
+			#ifdef __STDC_VERSION__
+			    printf("__STDC_VERSION__ = %ld\n", __STDC_VERSION__);
+			#else
+			    printf("C89/C90 (no __STDC_VERSION__)\n");
+			#endif
+			//ai make __STDC_VERSION__ end
+			return 0;
 		}
 	}
 	//XSetErrorHandler(error);
