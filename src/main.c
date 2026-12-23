@@ -19,9 +19,6 @@ event structures:https://tronche.com/gui/x/xlib/events/structures.html
 ICCCM:https://tronche.com/gui/x/icccm/
 EWMH:https://specifications.freedesktop.org/wm/latest/index.html
 */
-
-//const char *name_of_WM = "etaWM";
-
 /*
 int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 	(void)dpy;  // 告訴編譯器「我知道沒用到，這是故意的」
@@ -30,24 +27,37 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 };
 */
 
-int main(){
+int main(int argc,char*argv[]){
+	char *focus_border_color_name="blue";
 	dpy=XOpenDisplay(NULL);
-	//XSetErrorHandler(error);
 	root=DefaultRootWindow(dpy);
+	for(int i=1;i<argc;i++){//argv[0]是程式本身的名稱
+		if(strcmp(argv[i],"--current_workspace")==0){
+			//ai make this print current_workspace part start
+	        Atom prop_atom = XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
+	        Atom actual_type;
+	        int actual_format;
+	        unsigned long nitems, bytes_after;
+	        unsigned char *prop_return = NULL;
+	        XGetWindowProperty(dpy, root, prop_atom, 0, 1, False,XA_CARDINAL,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+	        if (prop_return != NULL && nitems > 0) {
+	            printf("%lu\n", *(unsigned long *)prop_return);
+	            XFree(prop_return);
+	        }
+	        //ai make this print current_workspace part end
+	        else{
+	        	printf("%s","is etawm not start?\n");
+	        }
+	        XCloseDisplay(dpy);
+	        return 0;
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--focus_border_color")==0){//i+1<argc檢查參數後是否有值
+			focus_border_color_name=argv[i+1];
+		}
+	}
+	//XSetErrorHandler(error);
 	init_atoms(dpy);
-	/*
-	Window check = XCreateSimpleWindow(dpy,root, 0, 0, 1, 1, 0, 0, 0);
-//	XUnmapWindow(dpy,check);
-	XChangeProperty(dpy, root, net_supporting_wm_check,
-	                XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
-	XChangeProperty(dpy, check, net_supporting_wm_check,
-	                XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
-	XChangeProperty(dpy, check, net_wm_name,
-	                utf8_string, 8, PropModeReplace, (unsigned char *)name_of_WM, strlen(name_of_WM));
-	XChangeProperty(dpy, root, net_number_of_desktops,
-	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1);
-	XChangeProperty(dpy, root, net_current_desktop,
-	                XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);*/
+	
 	Cursor cursor=XCreateFontCursor(dpy,XC_left_ptr);
 	XDefineCursor(dpy,DefaultRootWindow(dpy),cursor);
 	KeyCode q_code=XKeysymToKeycode(dpy, XStringToKeysym("q"));
@@ -97,7 +107,7 @@ int main(){
 	unsigned int border,depth;
 	XButtonEvent start;
 	start.subwindow=None;
-	XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),"blue",&focus_border_color,&exact);//color_name at /usr/share/X11/rgb.txt,or you can see https://en.wikipedia.org/wiki/X11_color_names
+	XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),focus_border_color_name,&focus_border_color,&exact);//color_name at /usr/share/X11/rgb.txt,or you can see https://en.wikipedia.org/wiki/X11_color_names
 	XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),"red",&unfocus_border_color,&exact);
 	XEvent ev;
 	for(;;){
