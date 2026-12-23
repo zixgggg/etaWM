@@ -28,6 +28,7 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 */
 int main(int argc,char*argv[]){
 	char *focus_border_color_name="blue";
+	char *unfocus_border_color_name="red";
 	dpy=XOpenDisplay(NULL);
 	root=DefaultRootWindow(dpy);
 	for(int i=1;i<argc;i++){//argv[0]是程式本身的名稱
@@ -52,6 +53,9 @@ int main(int argc,char*argv[]){
 		}
 		else if(i+1<argc&&strcmp(argv[i],"--focus-border-color")==0){//i+1<argc檢查參數後是否有值
 			focus_border_color_name=argv[i+1];
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--unfocus-border-color")==0){//i+1<argc檢查參數後是否有值
+			unfocus_border_color_name=argv[i+1];
 		}
 		else if(strcmp(argv[i],"--std-c-version")==0 || strcmp(argv[i],"--c-std")==0){//看gcc用哪個c標準編譯
 			//ai make __STDC_VERSION__ start
@@ -117,7 +121,7 @@ int main(int argc,char*argv[]){
 	XButtonEvent start;
 	start.subwindow=None;
 	XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),focus_border_color_name,&focus_border_color,&exact);//color_name at /usr/share/X11/rgb.txt,or you can see https://en.wikipedia.org/wiki/X11_color_names
-	XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),"red",&unfocus_border_color,&exact);
+	XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),unfocus_border_color_name,&unfocus_border_color,&exact);
 	XEvent ev;
 	for(;;){
 		XNextEvent(dpy,&ev);
