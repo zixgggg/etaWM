@@ -91,7 +91,7 @@ int main(int argc,char*argv[]){
 	        XCloseDisplay(dpy);
 	        return 0;
 		}
-		else if(strcmp(argv[i],"--kill-window")==0||strcmp(argv[i],"--kwin")==0){
+		else if(strcmp(argv[i],"--kill-window")==0||strcmp(argv[i],"-k")==0){
 			Atom prop_atom = XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);
 	        Atom actual_type;
 	        int actual_format;
