@@ -30,9 +30,13 @@ int main(int argc,char*argv[]){
 	char *focus_border_color_name="blue";
 	char *unfocus_border_color_name="red";
 	dpy=XOpenDisplay(NULL);
+	if(dpy==NULL){
+		printf("can not connent to X server\n");
+		return 1;
+	}
 	root=DefaultRootWindow(dpy);
 	for(int i=1;i<argc;i++){//argv[0]是程式本身的名稱
-		if(strcmp(argv[i],"--current-workspace")==0){
+		if(strcmp(argv[i],"--current-workspace")==0||strcmp(argv[i],"--cws")==0){
 			//ai make this print current_workspace part start
 	        Atom prop_atom = XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
 	        Atom actual_type;
@@ -66,6 +70,26 @@ int main(int argc,char*argv[]){
 			#endif
 			//ai make __STDC_VERSION__ end
 			return 0;
+		}
+		else if(strcmp(argv[i],"--current-window")==0||strcmp(argv[i],"--cwin")==0){
+			Atom prop_atom = XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);
+	        Atom actual_type;
+	        int actual_format;
+	        unsigned long nitems, bytes_after;
+	        unsigned char *prop_return = NULL;
+	        XGetWindowProperty(dpy, root, prop_atom, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+	        if (prop_return != NULL && nitems > 0) {
+	        	char*cwin_name;
+	        	Window cwin = *(Window *)prop_return;//ai write this line pointer
+	        	XFetchName(dpy, cwin, &cwin_name);
+	            printf("%s\n", cwin_name);
+	            XFree(prop_return);
+	        }
+	        else{
+	        	printf("%s","is etawm not start?\n");
+	        }
+	        XCloseDisplay(dpy);
+	        return 0;
 		}
 	}
 	//XSetErrorHandler(error);
