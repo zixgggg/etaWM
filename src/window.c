@@ -8,6 +8,8 @@ int win_origin_x;//視窗原本的xy
 int win_origin_y;
 unsigned int win_origin_width;//視窗原本的寬高，XGetGeometry裡面的width_return,height_return等都是unsigned int
 unsigned int win_origin_height;
+unsigned int button_for_move=1;
+unsigned int button_for_resize=3;
 void focus_win_func(Window w){
 	if(w==None||w==DefaultRootWindow(dpy)||w==focused_win){
 		return;
@@ -87,10 +89,10 @@ void move_resize_window(Window w,int moved_x,int moved_y,unsigned int b){
 	if (data == NULL) {//如果視窗不在window_list，像是dock，它不能被移動和調大小
 	    return;
 	}
-	if(b==1&&data->full_screen_status==false){
+	if(b==button_for_move&&data->full_screen_status==false){
 		XMoveWindow(dpy,w,win_origin_x+move_x,win_origin_y+move_y);
 	}
-	else if(b==3&&data->full_screen_status==false){
+	else if(b==button_for_resize&&data->full_screen_status==false){
 		XResizeWindow(
 			dpy,
 			w,
@@ -99,3 +101,27 @@ void move_resize_window(Window w,int moved_x,int moved_y,unsigned int b){
 		);
 	}
 }
+/*
+void move_window(Window w,int moved_x,int moved_y,unsigned int button){
+	int move_x=moved_x-mc_origin_x;//滑鼠了xy移動多少
+	int move_y=moved_y-mc_origin_y;
+	Window_data*data=find_window_data(w);
+	if (data == NULL) {//如果視窗不在window_list，像是dock，它不能被移動和調大小
+	    return;
+	}
+	if(button==button_for_move&&data->full_screen_status==false){
+		XMoveWindow(dpy,w,win_origin_x+move_x,win_origin_y+move_y);
+	}
+}
+void resize_window(Window w,int moved_x,int moved_y,unsigned int button){
+	int move_x=moved_x-mc_origin_x;//滑鼠了xy移動多少
+	int move_y=moved_y-mc_origin_y;
+	Window_data*data=find_window_data(w);
+	if (data == NULL) {//如果視窗不在window_list，像是dock，它不能被移動和調大小
+	    return;
+	}
+	if(button==button_for_resize&&data->full_screen_status==false){
+		XMoveWindow(dpy,w,win_origin_x+move_x,win_origin_y+move_y);
+	}
+}
+*/

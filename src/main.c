@@ -9,6 +9,7 @@
 #include "workspace.h"
 #include "window.h"
 #include <stdbool.h>
+#include <stdlib.h>
 //#include <ini.h>
 /*
 need to install libx11-dev,libinih-dev
@@ -100,6 +101,44 @@ int main(int argc,char*argv[]){
 	        	printf("%s","is etawm not start?\n");
 	        }
 	        XCloseDisplay(dpy);
+	        return 0;
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--bind-move-button")==0){//button should be 1(left) or 3(right)
+			button_for_move=atoi(argv[i+1]);//其實可以寫(unsigned int)*argv[i+1]-'0'，用*把argv[i+1]的記憶體位置解參考，然後轉成unsigned int變成字元的ASCII，再減0的ASCII就是數字了
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--bind-resize-button")==0){//button should be 1(left) or 3(right)
+			button_for_resize=atoi(argv[i+1]);
+		}
+		else if(i+1<argc&&(strcmp(argv[i],"--toggle-full-screen")==0||strcmp(argv[i],"-f")==0)){
+			if(focused_win==None){
+	        	printf("%s","is etawm not start?\n");
+			}
+			else{
+				toggle_full_screen(focused_win);
+			}
+			return 0;
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--switch-workspace")==0){
+			if(strlen(argv[i+1])==1&&*argv[i+1]>='0'&&*argv[i+1]<='9'){
+			/*
+			判斷參數是不是0~9，strlen(argv[i+1])==1判斷是否個位數，
+			因為如果使用者輸入 "10"、"99" 甚至 "1abc"：它們的第 1 個字元都是 '1' 或 '9'，
+			符合 >= '0' && <= '9'。結果就會通過檢查，然後 atoi("10") 算出 10（超出 0~9 範圍）。
+			*/
+				switch_workspace(atoi(argv[i+1]));
+			}
+			else{
+				printf("workspace only 0~9");
+			}
+	        return 0;
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--switch-window-workspace")==0){
+			if(strlen(argv[i+1])==1&&*argv[i+1]>='0'&&*argv[i+1]<='9'){
+				switch_window_workspace(focused_win,atoi(argv[i+1]));
+			}
+			else{
+				printf("workspace only 0~9");
+			}
 	        return 0;
 		}
 	}

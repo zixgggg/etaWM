@@ -11,6 +11,8 @@ extern int win_origin_x;//視窗原本的xy
 extern int win_origin_y;
 extern unsigned int win_origin_width;//視窗原本的寬高，XGetGeometry裡面的width_return,height_return等都是unsigned int
 extern unsigned int win_origin_height;
+extern unsigned int button_for_move;
+extern unsigned int button_for_resize;
 void focus_win_func(Window w);
 void close_window(Window w);
 void full_screen(Window w);
