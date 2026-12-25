@@ -31,7 +31,7 @@ int main(int argc,char*argv[]){
 	char *unfocus_border_color_name="red";
 	dpy=XOpenDisplay(NULL);
 	if(dpy==NULL){
-		printf("can not connent to X server\n");
+		printf("can not connent to X server,do it start?\n");
 		return 1;
 	}
 	root=DefaultRootWindow(dpy);
