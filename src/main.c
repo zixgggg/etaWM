@@ -35,15 +35,17 @@ int main(int argc,char*argv[]){
 		return 1;
 	}
 	root=DefaultRootWindow(dpy);
+	init_intern_atoms(dpy);
+	//ai make this part start
+    Atom actual_type;
+    int actual_format;
+    unsigned long nitems, bytes_after;
+    unsigned char *prop_return = NULL;
+    //ai make this part end
 	for(int i=1;i<argc;i++){//argv[0]是程式本身的名稱
 		if(strcmp(argv[i],"--current-workspace")==0||strcmp(argv[i],"--cws")==0){
 			//ai make this print current_workspace part start
-	        Atom prop_atom = XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
-	        Atom actual_type;
-	        int actual_format;
-	        unsigned long nitems, bytes_after;
-	        unsigned char *prop_return = NULL;
-	        XGetWindowProperty(dpy, root, prop_atom, 0, 1, False,XA_CARDINAL,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+	        XGetWindowProperty(dpy, root,net_current_desktop, 0, 1, False,XA_CARDINAL,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
 	        if (prop_return != NULL && nitems > 0) {
 	            printf("%lu\n", *(unsigned long *)prop_return);
 	            XFree(prop_return);
@@ -72,12 +74,7 @@ int main(int argc,char*argv[]){
 			return 0;
 		}
 		else if(strcmp(argv[i],"--current-window")==0||strcmp(argv[i],"--cwin")==0){
-			Atom prop_atom = XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);
-	        Atom actual_type;
-	        int actual_format;
-	        unsigned long nitems, bytes_after;
-	        unsigned char *prop_return = NULL;
-	        XGetWindowProperty(dpy, root, prop_atom, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+	        XGetWindowProperty(dpy, root, net_active_window, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
 	        if (prop_return != NULL && nitems > 0) {
 	        	char*cwin_name;
 	        	Window cwin = *(Window *)prop_return;//ai write this line pointer
@@ -92,14 +89,7 @@ int main(int argc,char*argv[]){
 	        return 0;
 		}
 		else if(strcmp(argv[i],"--kill-window")==0||strcmp(argv[i],"-k")==0){
-			Atom prop_atom = XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);
-	        Atom actual_type;
-	        int actual_format;
-	        unsigned long nitems, bytes_after;
-	        unsigned char *prop_return = NULL;
-	        wm_protocols = XInternAtom(dpy, "WM_PROTOCOLS", False);
-	        wm_delete_window = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
-	        XGetWindowProperty(dpy, root, prop_atom, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+	        XGetWindowProperty(dpy, root, net_active_window, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
         	Window cwin = *(Window *)prop_return;
 	        if (prop_return != NULL && nitems > 0) {
 	        	if(cwin!=None){
@@ -114,8 +104,8 @@ int main(int argc,char*argv[]){
 		}
 	}
 	//XSetErrorHandler(error);
-	init_atoms(dpy);
-	
+	//init_atoms(dpy);
+	init_change_property(dpy);
 	Cursor cursor=XCreateFontCursor(dpy,XC_left_ptr);
 	XDefineCursor(dpy,DefaultRootWindow(dpy),cursor);
 	KeyCode q_code=XKeysymToKeycode(dpy, XStringToKeysym("q"));

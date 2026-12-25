@@ -4,7 +4,8 @@
 #include <X11/Xatom.h>
 extern const char *name_of_WM;
 extern Window check;
-void init_atoms(Display * dpy);//函式預設宣告就是extern
+void init_intern_atoms(Display * dpy);//函式預設宣告就是extern
+void init_change_property(Display * dpy);
 extern Atom net_active_window;
 extern Atom wm_delete_window;
 extern Atom wm_protocols;

@@ -21,7 +21,7 @@ Atom net_number_of_desktops;
 Atom net_current_desktop;
 const char *name_of_WM = "etaWM";
 Window check=None;
-void init_atoms(Display * dpy){
+void init_intern_atoms(Display * dpy){
 	net_active_window		= XInternAtom(dpy, "_NET_ACTIVE_WINDOW",False);//最後一個參數是false代表如果這個原子不存在就創一個
 	wm_delete_window		= XInternAtom(dpy, "WM_DELETE_WINDOW", False);//WM_DELETE_WINDOW是ICCCM規定 請程式自己優雅關閉
 	wm_protocols			= XInternAtom(dpy, "WM_PROTOCOLS", False);
@@ -37,6 +37,9 @@ void init_atoms(Display * dpy){
 	net_wm_window_type_dock	= XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DOCK",False);
 	net_number_of_desktops	= XInternAtom(dpy, "_NET_NUMBER_OF_DESKTOPS",False);
 	net_current_desktop		= XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
+}
+
+void init_change_property(Display * dpy){
 	Atom net_supported_list[]={
 		net_active_window,
 		net_client_list,
@@ -63,5 +66,5 @@ void init_atoms(Display * dpy){
 	XChangeProperty(dpy, root, net_number_of_desktops,
 	    XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1);
 	XChangeProperty(dpy, root, net_current_desktop,
-		XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);
+		XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);	
 }
