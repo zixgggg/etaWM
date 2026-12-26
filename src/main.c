@@ -17,6 +17,7 @@ libx11-dev header at /usr/include/X11/Xlib.h
 install libx11-doc can see libx11-dev man page
 API reference:https://tronche.com/gui/x/xlib/function-index.html
 event structures:https://tronche.com/gui/x/xlib/events/structures.html
+clientMessage events:https://tronche.com/gui/x/xlib/events/client-communication/client-message.html
 ICCCM:https://tronche.com/gui/x/icccm/
 EWMH:https://specifications.freedesktop.org/wm/latest/index.html
 */
@@ -109,12 +110,34 @@ int main(int argc,char*argv[]){
 		else if(i+1<argc&&strcmp(argv[i],"--bind-resize-button")==0){//button should be 1(left) or 3(right)
 			button_for_resize=atoi(argv[i+1]);
 		}
-		else if(i+1<argc&&(strcmp(argv[i],"--toggle-full-screen")==0||strcmp(argv[i],"-f")==0)){
-			if(focused_win==None){
-	        	printf("%s","is etawm not start?\n");
-			}
+		else if(strcmp(argv[i],"--toggle-full-screen")==0||strcmp(argv[i],"-f")==0){
+			XGetWindowProperty(dpy, root, net_active_window, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+			if (prop_return != NULL && nitems > 0) {
+        		Window cwin = *(Window *)prop_return;
+        		XFree(prop_return);
+				//clientMessage events:https://tronche.com/gui/x/xlib/events/client-communication/client-message.html
+				XEvent e={0};
+				e.xclient.type=ClientMessage;
+				//ai跟我說serial,send_event,display不用填
+				e.xclient.window=cwin;
+				e.xclient.message_type=net_wm_state;
+				e.xclient.format=32;//8,16,32分別代表data用哪個陣列，b[],s[],l[]
+				e.xclient.data.l[0]=2;//data要填的值：https://specifications.freedesktop.org/wm/latest/ar01s05.html#id-1.6.8
+				e.xclient.data.l[1]=net_wm_state_fullscreen;
+				/*
+				message_type = _NET_WM_STATE
+				format = 32
+				data.l[0] = the action, as listed below如下所示的操作
+				data.l[1] = first property to alter要修改的第一個屬性
+				data.l[2] = second property to alter要修改的第二個屬性
+				data.l[3] = source indication來源指示
+				*/
+    			XSendEvent(dpy, root, False, SubstructureRedirectMask | SubstructureNotifyMask, &e);
+    			XFlush(dpy);
+    			XCloseDisplay(dpy);
+	        }
 			else{
-				toggle_full_screen(focused_win);
+	        	printf("%s","is etawm not start?\n");
 			}
 			return 0;
 		}
@@ -450,7 +473,6 @@ int main(int argc,char*argv[]){
 				focus_win_func(w);
 			}
 			else if(message_type==net_wm_state){
-				
 				if((Atom)ev.xclient.data.l[1]==net_wm_state_fullscreen||(Atom)ev.xclient.data.l[2]==net_wm_state_fullscreen){//https://specifications.freedesktop.org/wm/latest/ar01s05.html#id-1.6.8
 					/*
 					ewmh icccm is shit,they are trouble to implementation 
