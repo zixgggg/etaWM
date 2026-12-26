@@ -8,7 +8,7 @@
 #include "etawm.h"
 #include "workspace.h"
 #include "window.h"
-#include <stdbool.h>
+//#include <stdbool.h>
 #include <stdlib.h>
 //#include <ini.h>
 /*
