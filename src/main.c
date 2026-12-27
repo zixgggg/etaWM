@@ -330,70 +330,70 @@ int main(int argc,char*argv[]){
 			}
 			else if(ev.xkey.keycode==code_1){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,1);
+					switch_window_workspace(focused_win,0);
 				}else{
 					switch_workspace(0);
 				}
 			}
 			else if(ev.xkey.keycode==code_2){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,2);
+					switch_window_workspace(focused_win,1);
 				}else{
 					switch_workspace(1);
 				}
 			}
 			else if(ev.xkey.keycode==code_3){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,3);
+					switch_window_workspace(focused_win,2);
 				}else{
 					switch_workspace(2);
 				}
 			}
 			else if(ev.xkey.keycode==code_4){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,4);
+					switch_window_workspace(focused_win,3);
 				}else{
 					switch_workspace(3);
 				}
 			}
 			else if(ev.xkey.keycode==code_5){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,5);
+					switch_window_workspace(focused_win,4);
 				}else{
 					switch_workspace(4);
 				}
 			}
 			else if(ev.xkey.keycode==code_6){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,6);
+					switch_window_workspace(focused_win,5);
 				}else{
 					switch_workspace(5);
 				}
 			}
 			else if(ev.xkey.keycode==code_7){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,7);
+					switch_window_workspace(focused_win,6);
 				}else{
 					switch_workspace(6);
 				}
 			}
 			else if(ev.xkey.keycode==code_8){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,8);
+					switch_window_workspace(focused_win,7);
 				}else{
 					switch_workspace(7);
 				}
 			}
 			else if(ev.xkey.keycode==code_9){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,9);
+					switch_window_workspace(focused_win,8);
 				}else{
 					switch_workspace(8);
 				}
 			}
 			else if(ev.xkey.keycode==code_0){
 				if(ev.xkey.state & ShiftMask){
-					switch_window_workspace(focused_win,0);
+					switch_window_workspace(focused_win,9);
 				}else{
 					switch_workspace(9);
 				}
