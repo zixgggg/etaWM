@@ -215,6 +215,7 @@ int main(int argc,char*argv[]){
 	init_change_property(dpy);
 	Cursor cursor=XCreateFontCursor(dpy,XC_left_ptr);
 	XDefineCursor(dpy,DefaultRootWindow(dpy),cursor);
+	/*
 	KeyCode q_code=XKeysymToKeycode(dpy, XStringToKeysym("q"));
 	KeyCode f_code=XKeysymToKeycode(dpy, XStringToKeysym("f"));
 	KeyCode code_1=XKeysymToKeycode(dpy, XStringToKeysym("1"));
@@ -227,13 +228,15 @@ int main(int argc,char*argv[]){
 	KeyCode code_8=XKeysymToKeycode(dpy, XStringToKeysym("8"));
 	KeyCode code_9=XKeysymToKeycode(dpy, XStringToKeysym("9"));
 	KeyCode code_0=XKeysymToKeycode(dpy, XStringToKeysym("0"));
+    */
 	int ignore_key[4]={Mod2Mask,LockMask,Mod2Mask|LockMask,0};
 	for(int i=0;i<4;i++){
-		XGrabKey(dpy,q_code,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		//XGrabKey(dpy,q_code,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 	    XGrabButton(dpy, 1, Mod4Mask|ignore_key[i], DefaultRootWindow(dpy), True,
 	            	ButtonPressMask|ButtonReleaseMask|PointerMotionMask, GrabModeAsync, GrabModeAsync, None, None);
 	    XGrabButton(dpy, 3, Mod4Mask|ignore_key[i], DefaultRootWindow(dpy), True,
 	            	ButtonPressMask|ButtonReleaseMask|PointerMotionMask, GrabModeAsync, GrabModeAsync, None, None);
+		/*
 		XGrabKey(dpy,f_code,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_1,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_2,Mod4Mask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
@@ -255,6 +258,7 @@ int main(int argc,char*argv[]){
 		XGrabKey(dpy,code_8,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_9,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
 		XGrabKey(dpy,code_0,Mod4Mask|ShiftMask|ignore_key[i],DefaultRootWindow(dpy),True,GrabModeAsync,GrabModeAsync);
+		*/
     }
 //	XChangePointerControl(dpy,True,True,5,1,4);
 	XSelectInput(dpy,DefaultRootWindow(dpy),SubstructureRedirectMask|SubstructureNotifyMask|EnterWindowMask);//監聽事件
@@ -336,6 +340,8 @@ int main(int argc,char*argv[]){
 				
 			}
 			*/
+
+			/*
 			if(ev.xkey.keycode==q_code){
 				//XKillClient(dpy,ev.xkey.subwindow);
 				Window focus = None;
@@ -424,6 +430,7 @@ int main(int argc,char*argv[]){
 					switch_workspace(9);
 				}
 			}
+		*/
 		}
 		else if(ev.type==ButtonPress && ev.xbutton.subwindow!=None){
 			start=ev.xbutton;
