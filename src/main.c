@@ -29,8 +29,8 @@ int error(Display *dpy, XErrorEvent *e){//忽略錯誤讓wm繼續執行
 };
 */
 int main(int argc,char*argv[]){
-	char *focus_border_color_name="blue";
-	char *unfocus_border_color_name="red";
+	char *focus_border_color_name="gray32";
+	char *unfocus_border_color_name="gray";
 	dpy=XOpenDisplay(NULL);
 	if(dpy==NULL){
 		printf("can not connent to X server,do it start?\n");
