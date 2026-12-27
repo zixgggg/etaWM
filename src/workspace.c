@@ -1,7 +1,7 @@
 #include "window.h"
 #include "workspace.h"
 #include "atom.h"
-int current_workspace=1;//預設工作區是1
+int current_workspace=0;//預設工作區是0，ewmh規定工作區要從0~_NET_NUMBER_OF_DESKTOPS-1，也就是0~WORKSPACE_AMOUNT-1。https://specifications.freedesktop.org/wm/latest/ar01s03.html#id-1.4.8
 const int WORKSPACE_AMOUNT=10;
 void switch_workspace(int new){
 	if(new==current_workspace){//如果要切換的工作區和當前工作區一樣就什麼都不做
