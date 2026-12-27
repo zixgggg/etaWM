@@ -43,15 +43,27 @@ void switch_window_workspace(Window w,int new){
 	if(data==NULL){//避免空指針
 		return;
 	}
-	if(data->workspace!=new){//如果視窗不在要切換的的工作區
+	if(data->workspace!=new){//如果視窗不在要切換的工作區
 		data->workspace=new;
 		XUnmapWindow(dpy,data->window_id);
-		focused_win=DefaultRootWindow(dpy);
+		//focused_win=DefaultRootWindow(dpy);
+		Window next_focus=None;
 		for(int i=0;i<MAX_WIN_AMOUNT;i++){
 			if(window_list[i].workspace==current_workspace){//聚集還在當前工作區的視窗
-				focus_win_func(window_list[i].window_id);
+		//ai start
+				next_focus=window_list[i].window_id;
 				break;
 			}
 		}
+		if(next_focus!=None){//如果在當前工作區有找到視窗
+			focus_win_func(next_focus);
+		}
+		else{//如果在當前工作區沒有找到視窗就把焦點設成None
+			focused_win=None;
+			XChangeProperty(
+				dpy, root, net_active_window,XA_WINDOW, 32, PropModeReplace,(unsigned char *)&focused_win, 1
+			);
+		}
+		//ai end
 	}
 }

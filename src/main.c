@@ -176,7 +176,33 @@ int main(int argc,char*argv[]){
 		}
 		else if(i+1<argc&&strcmp(argv[i],"--switch-window-workspace")==0){
 			if(strlen(argv[i+1])==1&&*argv[i+1]>='0'&&*argv[i+1]<='9'){
-				switch_window_workspace(focused_win,atoi(argv[i+1]));
+				XGetWindowProperty(dpy, root, net_active_window, 0, 1, False,XA_WINDOW,&actual_type, &actual_format, &nitems,&bytes_after, &prop_return);
+				if (prop_return != NULL && nitems > 0) {
+	        		Window cwin = *(Window *)prop_return;
+	        		XFree(prop_return);
+	        		if(cwin!=None){
+						//clientMessage events:https://tronche.com/gui/x/xlib/events/client-communication/client-message.html
+						XEvent e={0};
+						e.xclient.type=ClientMessage;
+						//ai跟我說serial,send_event,display不用填，X server會填
+						e.xclient.window=cwin;
+						e.xclient.message_type=net_wm_desktop;
+						e.xclient.format=32;//8,16,32分別代表data用哪個陣列，b[],s[],l[]
+						e.xclient.data.l[0]=atoi(argv[i+1]);//net_current_desktop data要填的值：https://specifications.freedesktop.org/wm/latest/ar01s03.html#id-1.4.8
+						/*
+						_NET_WM_DESKTOP
+						  window  = the respective client window
+						  message_type = _NET_WM_DESKTOP
+						  format = 32
+						  data.l[0] = new_desktop
+						  data.l[1] = source indication
+						  other data.l[] elements = 0
+						*/
+		    			XSendEvent(dpy, root, False, SubstructureRedirectMask | SubstructureNotifyMask, &e);
+		    			XFlush(dpy);
+		    			XCloseDisplay(dpy);
+	        		}
+	    		}
 			}
 			else{
 				printf("workspace only 0~9\n");
@@ -514,6 +540,9 @@ int main(int argc,char*argv[]){
 			}
 			else if(message_type==net_current_desktop){
 				switch_workspace(ev.xclient.data.l[0]);
+			}
+			else if(message_type==net_wm_desktop){
+				switch_window_workspace(w,ev.xclient.data.l[0]);
 			}
 		}
 		XFlush(dpy);

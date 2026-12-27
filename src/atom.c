@@ -19,6 +19,7 @@ Atom net_wm_window_type;
 Atom net_wm_window_type_dock;
 Atom net_number_of_desktops;
 Atom net_current_desktop;
+Atom net_wm_desktop;
 const char *name_of_WM = "etaWM";
 Window check=None;
 void init_intern_atoms(Display * dpy){
@@ -37,6 +38,7 @@ void init_intern_atoms(Display * dpy){
 	net_wm_window_type_dock	= XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DOCK",False);
 	net_number_of_desktops	= XInternAtom(dpy, "_NET_NUMBER_OF_DESKTOPS",False);
 	net_current_desktop		= XInternAtom(dpy, "_NET_CURRENT_DESKTOP",False);
+	net_wm_desktop			= XInternAtom(dpy, "_NET_WM_DESKTOP",False);
 }
 
 void init_change_property(Display * dpy){
@@ -50,21 +52,30 @@ void init_change_property(Display * dpy){
 		net_wm_state,
 		net_wm_state_fullscreen,
 		net_number_of_desktops,
-		net_current_desktop
+		net_current_desktop,
+		net_wm_desktop
 	};
 	Window check = XCreateSimpleWindow(dpy,root, 0, 0, 1, 1, 0, 0, 0);
 	int net_supported_list_size=sizeof(net_supported_list)/sizeof(net_supported_list[0]);
 	XChangeProperty(
 		dpy,DefaultRootWindow(dpy),net_supported,XA_ATOM,32,PropModeReplace,(unsigned char *)net_supported_list,net_supported_list_size
 	);
-	XChangeProperty(dpy, root, net_supporting_wm_check,
-	    XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
-	XChangeProperty(dpy, check, net_supporting_wm_check,
-        XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1);
-	XChangeProperty(dpy, check, net_wm_name,
-        utf8_string, 8, PropModeReplace, (unsigned char *)name_of_WM, strlen(name_of_WM));
-	XChangeProperty(dpy, root, net_number_of_desktops,
-	    XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1);
-	XChangeProperty(dpy, root, net_current_desktop,
-		XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1);	
+	XChangeProperty(
+		dpy, root, net_supporting_wm_check,XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1
+	);
+	XChangeProperty(
+		dpy, check, net_supporting_wm_check,XA_WINDOW, 32, PropModeReplace, (unsigned char *)&check, 1
+	);
+	XChangeProperty(
+		dpy, check, net_wm_name,utf8_string, 8, PropModeReplace, (unsigned char *)name_of_WM, strlen(name_of_WM)
+	);
+	XChangeProperty(
+		dpy, root, net_number_of_desktops,XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&WORKSPACE_AMOUNT, 1
+	);
+	XChangeProperty(
+		dpy, root, net_current_desktop,XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1
+	);
+	XChangeProperty(
+		dpy, root, net_wm_desktop,XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&current_workspace, 1
+	);
 }

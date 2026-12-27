@@ -21,4 +21,5 @@ extern Atom net_wm_window_type;
 extern Atom net_wm_window_type_dock;
 extern Atom net_number_of_desktops;
 extern Atom net_current_desktop;
+extern Atom net_wm_desktop;
 #endif
