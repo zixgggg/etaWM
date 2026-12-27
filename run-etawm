@@ -1,0 +1,8 @@
+#!/bin/bash
+sxhkd&
+exec ./etawm \
+--bind-move-button 1 \
+--bind-resize-button 3 \
+--border-width 3 \
+--focus-border-color "gray32" \
+--unfocus-border-color "gray"
