@@ -10,6 +10,7 @@
 #include "window.h"
 //#include <stdbool.h>
 #include <stdlib.h>
+#include <ctype.h>
 //#include <ini.h>
 /*
 need to install libx11-dev,libinih-dev
@@ -64,6 +65,9 @@ int main(int argc,char*argv[]){
 		}
 		else if(i+1<argc&&strcmp(argv[i],"--unfocus-border-color")==0){//i+1<argc檢查參數後是否有值
 			unfocus_border_color_name=argv[i+1];
+		}
+		else if(i+1<argc&&strcmp(argv[i],"--border-width")==0){//i+1<argc檢查參數後是否有值
+			border_width=atoi(argv[i+1]);
 		}
 		else if(strcmp(argv[i],"--std-c-version")==0 || strcmp(argv[i],"--c-std")==0){//看gcc用哪個c標準編譯
 			//ai make __STDC_VERSION__ start
