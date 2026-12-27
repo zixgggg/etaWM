@@ -122,7 +122,7 @@ int main(int argc,char*argv[]){
 				e.xclient.window=cwin;
 				e.xclient.message_type=net_wm_state;
 				e.xclient.format=32;//8,16,32分別代表data用哪個陣列，b[],s[],l[]
-				e.xclient.data.l[0]=2;//data要填的值：https://specifications.freedesktop.org/wm/latest/ar01s05.html#id-1.6.8
+				e.xclient.data.l[0]=2;//net_wm_state data要填的值：https://specifications.freedesktop.org/wm/latest/ar01s05.html#id-1.6.8
 				e.xclient.data.l[1]=net_wm_state_fullscreen;
 				/*
 				message_type = _NET_WM_STATE
@@ -148,10 +148,29 @@ int main(int argc,char*argv[]){
 			因為如果使用者輸入 "10"、"99" 甚至 "1abc"：它們的第 1 個字元都是 '1' 或 '9'，
 			符合 >= '0' && <= '9'。結果就會通過檢查，然後 atoi("10") 算出 10（超出 0~9 範圍）。
 			*/
-				switch_workspace(atoi(argv[i+1]));
+				//clientMessage events:https://tronche.com/gui/x/xlib/events/client-communication/client-message.html
+				XEvent e={0};
+				e.xclient.type=ClientMessage;
+				//ai跟我說serial,send_event,display不用填
+				e.xclient.window=root;
+				e.xclient.message_type=net_current_desktop;
+				e.xclient.format=32;//8,16,32分別代表data用哪個陣列，b[],s[],l[]
+				e.xclient.data.l[0]=atoi(argv[i+1]);//net_current_desktop data要填的值：https://specifications.freedesktop.org/wm/latest/ar01s03.html#id-1.4.8
+				e.xclient.data.l[1]=CurrentTime;
+				/*
+				_NET_CURRENT_DESKTOP
+				  message_type = _NET_CURRENT_DESKTOP 
+				  format = 32
+				  data.l[0] = new_index
+				  data.l[1] = timestamp
+				  other data.l[] elements = 0
+				*/
+    			XSendEvent(dpy, root, False, SubstructureRedirectMask | SubstructureNotifyMask, &e);
+    			XFlush(dpy);
+    			XCloseDisplay(dpy);
 			}
 			else{
-				printf("workspace only 0~9");
+				printf("workspace only 0~9\n");
 			}
 	        return 0;
 		}
@@ -160,7 +179,7 @@ int main(int argc,char*argv[]){
 				switch_window_workspace(focused_win,atoi(argv[i+1]));
 			}
 			else{
-				printf("workspace only 0~9");
+				printf("workspace only 0~9\n");
 			}
 	        return 0;
 		}
@@ -492,6 +511,9 @@ int main(int argc,char*argv[]){
 	                    toggle_full_screen(w);
 	    			}
 				}
+			}
+			else if(message_type==net_current_desktop){
+				switch_workspace(ev.xclient.data.l[0]);
 			}
 		}
 		XFlush(dpy);
