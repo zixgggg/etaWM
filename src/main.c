@@ -328,7 +328,7 @@ int main(int argc,char*argv[]){
 		    wc.y            = ev.xconfigurerequest.y;
 		    wc.width        = ev.xconfigurerequest.width;
 		    wc.height       = ev.xconfigurerequest.height;
-		    wc.border_width = BORDER_WIDTH;// 強制使用定義的邊框
+		    wc.border_width = border_width;// 強制使用定義的邊框
 		    wc.sibling      = ev.xconfigurerequest.above;
 		    wc.stack_mode   = ev.xconfigurerequest.detail;
 			XConfigureWindow(dpy,

@@ -9,6 +9,7 @@ extern int mc_origin_x;//滑鼠原本的xy
 extern int mc_origin_y;
 extern int win_origin_x;//視窗原本的xy
 extern int win_origin_y;
+extern int border_width;
 extern unsigned int win_origin_width;//視窗原本的寬高，XGetGeometry裡面的width_return,height_return等都是unsigned int
 extern unsigned int win_origin_height;
 extern unsigned int button_for_move;

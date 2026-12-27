@@ -2,7 +2,6 @@
 #include <stdbool.h>
 #include "etawm.h"
 #define MAX_WIN_AMOUNT 256//xorg預設最多可以跟256的客戶端連線
-const int BORDER_WIDTH=3;
 const int MIN_WIN_WIDTH=50;//最小視窗寬高常數（最小可設定為1）
 const int MIN_WIN_HEIGHT=50;
 Display * dpy;

@@ -6,6 +6,7 @@ int mc_origin_x;//滑鼠原本的xy
 int mc_origin_y;
 int win_origin_x;//視窗原本的xy
 int win_origin_y;
+int border_width=3;
 unsigned int win_origin_width;//視窗原本的寬高，XGetGeometry裡面的width_return,height_return等都是unsigned int
 unsigned int win_origin_height;
 unsigned int button_for_move=1;
@@ -17,7 +18,7 @@ void focus_win_func(Window w){
 	XSetInputFocus(dpy,w,RevertToParent,CurrentTime);
 	XRaiseWindow(dpy,w);
 	XSetWindowBorder(dpy,w,focus_border_color.pixel);
-	XSetWindowBorderWidth(dpy,w,BORDER_WIDTH);
+	XSetWindowBorderWidth(dpy,w,border_width);
 	if(focused_win!=None && focused_win!=w){
 		XSetWindowBorder(dpy,focused_win,unfocus_border_color.pixel);
 	}
@@ -57,7 +58,7 @@ void full_screen(Window w){
 void unfull_screen(Window w){
 	Window_data	*data=find_window_data(w);//data是指標
 	XMoveResizeWindow(dpy,w,data->origin_x,data->origin_y, data->origin_width,data->origin_height);
-	XSetWindowBorderWidth(dpy,w,BORDER_WIDTH);
+	XSetWindowBorderWidth(dpy,w,border_width);
 	data->full_screen_status=false;
 	XChangeProperty(dpy,
 					w,//被改屬性的目標視窗
